@@ -64,6 +64,7 @@ const createFakeSource = () => {
     // preview never drives the replay, so they are inert here.
     changeCameraNumber: () => undefined,
     changeReplayPosition: () => undefined,
+    changeReplaySpeed: () => undefined,
     triggerReplaySessionSearch: () => undefined,
     stop: () => undefined,
   };

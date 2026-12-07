@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { PushPin } from '@phosphor-icons/react';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { GantryLiveButton } from '../GantryLiveButton/GantryLiveButton';
 type GantryView = 'standings-incidents' | 'lap-graph';
 
 interface GantryTabBarProps {
@@ -58,6 +59,7 @@ export const GantryTabBar = memo(
           </Tooltip>
         ))}
         <div className="flex-1" />
+        <GantryLiveButton />
         {/* Follow Driver dropdown */}
         <div className="flex items-center gap-2">
           <span className="text-xs text-slate-500 uppercase tracking-wider">

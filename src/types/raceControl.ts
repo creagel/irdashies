@@ -163,6 +163,8 @@ export interface RaceControlBridge {
   replayIncident: (incident: Incident, seconds: number) => Promise<void>;
   /** Points the sim's camera at a car, without moving the replay position. */
   focusDriver: (carNumber: string) => Promise<void>;
+  /** Returns the sim's replay to the live edge, playing at normal speed. */
+  goLive: () => Promise<void>;
   clearIncidents: () => Promise<void>;
   updateThresholds: (thresholds: IncidentThresholds) => Promise<void>;
   updateRetention: (retention: 'all' | 5 | 10 | 20) => Promise<void>;

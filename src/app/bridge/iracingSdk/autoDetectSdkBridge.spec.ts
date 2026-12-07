@@ -36,6 +36,7 @@ function fakeSim(id: ActiveSimulator, priority: number) {
     stop: vi.fn(),
     changeCameraNumber: () => undefined,
     changeReplayPosition: () => undefined,
+    changeReplaySpeed: () => undefined,
     triggerReplaySessionSearch: () => undefined,
   };
   const definition: SimDefinition = {

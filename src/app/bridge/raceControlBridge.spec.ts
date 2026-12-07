@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DashboardLayout } from '@irdashies/types';
 import type { IncidentRuntimeHandle } from './raceControlBridge';
 import type { Session } from '@irdashies/types';
+import { ReplayPositionCommand } from '../../types/irSdkBridge';
 
 const handlers = new Map<string, (...args: unknown[]) => unknown>();
 const dashboardListeners = new Set<(dashboard: DashboardLayout) => void>();
@@ -284,6 +285,42 @@ describe('setupRaceControlBridge', () => {
     readable = true;
     await handlers.get('raceControl:getIncidents')?.({});
     expect(loadIncidents).toHaveBeenCalledWith('1');
+  });
+});
+
+describe('goLive', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    handlers.clear();
+    dashboardListeners.clear();
+  });
+
+  it('seeks to the end of the replay and plays at normal speed', () => {
+    const bridge = {
+      onSessionData: vi.fn(() => () => undefined),
+      onTelemetry: vi.fn(() => () => undefined),
+      changeReplayPosition: vi.fn(),
+      changeReplaySpeed: vi.fn(),
+    };
+    vi.mocked(getCurrentBridge).mockReturnValue(
+      bridge as unknown as ReturnType<typeof getCurrentBridge>
+    );
+    setupRaceControlBridge(createRuntime().runtime);
+
+    handlers.get('raceControl:goLive')?.({});
+
+    expect(bridge.changeReplayPosition).toHaveBeenCalledWith(
+      ReplayPositionCommand.End,
+      0
+    );
+    expect(bridge.changeReplaySpeed).toHaveBeenCalledWith(1, false);
+  });
+
+  it('does nothing without a sim bridge', () => {
+    vi.mocked(getCurrentBridge).mockReturnValue(undefined);
+    setupRaceControlBridge(createRuntime().runtime);
+
+    expect(() => handlers.get('raceControl:goLive')?.({})).not.toThrow();
   });
 });
 

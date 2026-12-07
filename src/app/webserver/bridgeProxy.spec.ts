@@ -83,6 +83,7 @@ function makeSource() {
     stop: vi.fn(),
     changeCameraNumber: vi.fn(),
     changeReplayPosition: vi.fn(),
+    changeReplaySpeed: vi.fn(),
     triggerReplaySessionSearch: vi.fn(),
   } satisfies IrSdkSourceBridge;
   return {

@@ -24,6 +24,7 @@ vi.mock('./generateMockData', () => ({
     stop,
     changeCameraNumber: vi.fn(),
     changeReplayPosition: vi.fn(),
+    changeReplaySpeed: vi.fn(),
     triggerReplaySessionSearch: vi.fn(),
   }),
 }));

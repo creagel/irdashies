@@ -12,6 +12,7 @@ import {
   type IncidentThresholds,
 } from '../../types/raceControl';
 import { DEFAULT_INCIDENT_CAMERA_GROUP } from '../../types/widgetConfigs';
+import { ReplayPositionCommand } from '../../types/irSdkBridge';
 import logger from '../logger';
 
 /** Small interface over IncidentRuntime — keeps this bridge decoupled from
@@ -257,6 +258,16 @@ export const setupRaceControlBridge = (
       `[RaceControl] focusDriver #${carNumber} cameraGroup=${cameraGroupName} num=${groupNum}`
     );
     bridge.changeCameraNumber(carNumber, groupNum, 0);
+  });
+
+  ipcMain.handle('raceControl:goLive', () => {
+    const bridge = getCurrentBridge();
+    if (!bridge) return;
+    logger.info('[RaceControl] goLive');
+    bridge.changeReplayPosition(ReplayPositionCommand.End, 0);
+    // Seeking keeps the playback speed, so a paused or rewinding replay would
+    // otherwise stay that way at the live edge.
+    bridge.changeReplaySpeed(1, false);
   });
 
   ipcMain.handle(

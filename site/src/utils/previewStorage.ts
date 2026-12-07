@@ -152,6 +152,7 @@ export function createPreviewStorage() {
     },
     replayIncident: async () => undefined,
     focusDriver: async () => undefined,
+    goLive: async () => undefined,
     clearIncidents: async () => {
       incidentsCleared = true;
     },
