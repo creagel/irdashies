@@ -122,6 +122,7 @@ export const setupRaceControlBridge = (
   let retention: 'all' | 5 | 10 | 20 = 'all';
   let cameraGroupName: string = DEFAULT_INCIDENT_CAMERA_GROUP;
   let latestSession: Session | undefined;
+  let latestCamCarIdx: number | undefined;
 
   const applyRetention = (value: 'all' | 5 | 10 | 20) => {
     retention = value;
@@ -186,6 +187,7 @@ export const setupRaceControlBridge = (
     // previous session until the new bridge publishes. Clearing it falls back
     // to group 0, which leaves the camera alone.
     latestSession = undefined;
+    latestCamCarIdx = undefined;
 
     const bridge = getCurrentBridge();
     if (!bridge) return;
@@ -197,8 +199,10 @@ export const setupRaceControlBridge = (
         runtime.onSession(session);
       }) ?? undefined;
     unsubscribeTelemetry =
-      bridge.onTelemetry((telemetry) => runtime.onFrame(telemetry)) ??
-      undefined;
+      bridge.onTelemetry((telemetry) => {
+        latestCamCarIdx = telemetry.CamCarIdx?.value?.[0];
+        runtime.onFrame(telemetry);
+      }) ?? undefined;
   };
 
   wireToTelemetryBridge();
@@ -253,9 +257,26 @@ export const setupRaceControlBridge = (
     }
     const bridge = getCurrentBridge();
     if (!bridge) return;
-    const groupNum = resolveCameraGroupNum(latestSession, cameraGroupName);
+    logger.info(`[RaceControl] focusDriver #${carNumber}`);
+    // Group 0 keeps whichever camera the viewer has selected.
+    bridge.changeCameraNumber(carNumber, 0, 0);
+  });
+
+  ipcMain.handle('raceControl:switchCamera', (_event, groupName: unknown) => {
+    if (typeof groupName !== 'string') {
+      logger.warn('[RaceControl] Rejected invalid switchCamera group name');
+      return;
+    }
+    const bridge = getCurrentBridge();
+    if (!bridge) return;
+    const groupNum = resolveCameraGroupNum(latestSession, groupName);
+    // The broadcast needs a car, so name the one the camera is already on.
+    const carNumber = latestSession?.DriverInfo?.Drivers?.find(
+      (driver) => driver.CarIdx === latestCamCarIdx
+    )?.CarNumber;
+    if (!groupNum || !carNumber) return;
     logger.info(
-      `[RaceControl] focusDriver #${carNumber} cameraGroup=${cameraGroupName} num=${groupNum}`
+      `[RaceControl] switchCamera #${carNumber} cameraGroup=${groupName} num=${groupNum}`
     );
     bridge.changeCameraNumber(carNumber, groupNum, 0);
   });

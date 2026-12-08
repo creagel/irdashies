@@ -17,7 +17,7 @@ import {
   useSessionCameraGroups,
   useTrackStateSelector,
 } from '@irdashies/context';
-import type { CameraGroup, TrackStateSnapshot } from '@irdashies/types';
+import type { TrackStateSnapshot } from '@irdashies/types';
 import { TabButton } from '../components/TabButton';
 import { SettingsSection } from '../components/SettingSection';
 import { SettingActionButton } from '../components/SettingActionButton';
@@ -28,6 +28,7 @@ import { SettingSelectRow } from '../components/SettingSelectRow';
 import { SettingToggleRow } from '../components/SettingToggleRow';
 import { DriverNamePreview } from '../components/DriverNamePreview';
 import { GantryDockSettings } from './GantryDockSettings';
+import { cameraGroupOptions } from '../../Gantry/cameraGroupOptions';
 import {
   kphFromSpeed,
   resolveSpeedUnit,
@@ -156,26 +157,6 @@ const retentionOptions = [
 
 const toSessionRetention = (value: string): SessionRetention =>
   value === 'all' ? 'all' : (Number(value) as SessionRetention);
-
-/**
- * Camera groups come from the live session, so the list is empty until a
- * session loads. The saved value is always offered so the current choice is
- * never silently dropped from the dropdown.
- */
-const cameraGroupOptions = (
-  groups: CameraGroup[] | undefined,
-  selected: string
-) => {
-  const names = (groups ?? [])
-    .map((group) => group?.GroupName?.trim())
-    .filter((name): name is string => !!name);
-  const unique = [
-    ...new Set([DEFAULT_INCIDENT_CAMERA_GROUP, selected, ...names]),
-  ]
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b));
-  return unique.map((name) => ({ label: name, value: name }));
-};
 
 interface YAxisModeOption {
   value: LapGraphYAxisMode;

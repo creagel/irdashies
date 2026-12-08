@@ -460,6 +460,8 @@ export function exposeBridge() {
       ipcRenderer.invoke('raceControl:replayIncident', incident, seconds),
     focusDriver: (carNumber: string) =>
       ipcRenderer.invoke('raceControl:focusDriver', carNumber),
+    switchCamera: (groupName: string) =>
+      ipcRenderer.invoke('raceControl:switchCamera', groupName),
     goLive: () => ipcRenderer.invoke('raceControl:goLive'),
     clearIncidents: () => ipcRenderer.invoke('raceControl:clearIncidents'),
     updateThresholds: (thresholds: IncidentThresholds) =>

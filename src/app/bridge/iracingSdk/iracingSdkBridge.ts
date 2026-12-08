@@ -26,6 +26,7 @@ const TELEMETRY_ALLOWLIST = new Set<keyof Telemetry>([
   'Brake',
   'BrakeRaw',
   'CamCarIdx',
+  'CamGroupNumber',
   'CarIdxBestLapTime',
   'CarIdxClass',
   'CarIdxClassPosition',

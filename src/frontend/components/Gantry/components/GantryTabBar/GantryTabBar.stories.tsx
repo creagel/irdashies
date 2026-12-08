@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ComponentProps } from 'react';
+import { GantryChannelDecorator, GantryDecorator } from '@irdashies/storybook';
 import { GantryTabBar } from './GantryTabBar';
 
 type GantryTabBarProps = ComponentProps<typeof GantryTabBar>;
@@ -36,6 +37,7 @@ const meta: Meta<typeof TabBarStory> = {
   component: TabBarStory,
   title: 'widgets/Gantry/components/GantryTabBar',
   parameters: { layout: 'fullscreen' },
+  decorators: [GantryDecorator(), GantryChannelDecorator()],
   argTypes: {
     alwaysOnTop: {
       control: 'boolean',

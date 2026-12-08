@@ -72,6 +72,8 @@ export interface TrackStateSnapshot {
   lastLapTime?: number;
   /** Completed lap count (LapCompleted) — pairs with lastLapTime. */
   lapCompleted?: number;
+  /** Camera group the sim is showing (CamGroupNumber). */
+  cameraGroupNum?: number;
   version: number;
 }
 

@@ -2,6 +2,11 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { GantryTabBar } from './GantryTabBar';
 
+// Has its own spec; it needs the dashboard and channel providers.
+vi.mock('../GantryCameraControls/GantryCameraControls', () => ({
+  GantryCameraControls: () => null,
+}));
+
 const renderTabBar = (alwaysOnTop: boolean) => {
   const onAlwaysOnTopChange = vi.fn();
   render(

@@ -6,6 +6,7 @@ import {
 } from './useChannelSnapshot';
 
 export const trackStateSelectors = {
+  cameraGroupNum: (snapshot: TrackStateSnapshot) => snapshot.cameraGroupNum,
   carIdxLapDistPct: (snapshot: TrackStateSnapshot) => snapshot.carIdxLapDistPct,
   carIdxOnPitRoad: (snapshot: TrackStateSnapshot) => snapshot.carIdxOnPitRoad,
   carIdxTrackSurface: (snapshot: TrackStateSnapshot) =>

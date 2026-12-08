@@ -163,6 +163,11 @@ export interface RaceControlBridge {
   replayIncident: (incident: Incident, seconds: number) => Promise<void>;
   /** Points the sim's camera at a car, without moving the replay position. */
   focusDriver: (carNumber: string) => Promise<void>;
+  /**
+   * Switches the camera group, by name, staying on the car already shown.
+   * Does nothing when the session does not offer that group.
+   */
+  switchCamera: (groupName: string) => Promise<void>;
   /** Returns the sim's replay to the live edge, playing at normal speed. */
   goLive: () => Promise<void>;
   clearIncidents: () => Promise<void>;

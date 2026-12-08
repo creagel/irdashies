@@ -324,6 +324,56 @@ describe('goLive', () => {
   });
 });
 
+describe('switchCamera', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    handlers.clear();
+    dashboardListeners.clear();
+  });
+
+  const setup = () => {
+    let publishSession: (session: Session) => void = () => undefined;
+    let publishTelemetry: (telemetry: unknown) => void = () => undefined;
+    const bridge = {
+      onSessionData: vi.fn((cb) => {
+        publishSession = cb;
+        return () => undefined;
+      }),
+      onTelemetry: vi.fn((cb) => {
+        publishTelemetry = cb;
+        return () => undefined;
+      }),
+      changeCameraNumber: vi.fn(),
+    };
+    vi.mocked(getCurrentBridge).mockReturnValue(
+      bridge as unknown as ReturnType<typeof getCurrentBridge>
+    );
+    setupRaceControlBridge(createRuntime().runtime);
+    publishSession({
+      CameraInfo: { Groups: [{ GroupNum: 11, GroupName: 'Blimp' }] },
+      DriverInfo: { Drivers: [{ CarIdx: 4, CarNumber: '27' }] },
+    } as unknown as Session);
+    publishTelemetry({ CamCarIdx: { value: [4] } });
+    return bridge;
+  };
+
+  it('changes the group and stays on the car being shown', () => {
+    const bridge = setup();
+
+    handlers.get('raceControl:switchCamera')?.({}, 'Blimp');
+
+    expect(bridge.changeCameraNumber).toHaveBeenCalledWith('27', 11, 0);
+  });
+
+  it('does nothing for a group the session does not offer', () => {
+    const bridge = setup();
+
+    handlers.get('raceControl:switchCamera')?.({}, 'Gyro');
+
+    expect(bridge.changeCameraNumber).not.toHaveBeenCalled();
+  });
+});
+
 describe('camera group across a bridge change', () => {
   /**
    * A fake SDK bridge. onSessionData is captured rather than invoked, so a test
@@ -351,6 +401,24 @@ describe('camera group across a bridge change', () => {
     dashboardListeners.clear();
   });
 
+  it('keeps the selected camera when focusing a driver', () => {
+    const { bridge, publishSession } = createBridge();
+    vi.mocked(getCurrentBridge).mockReturnValue(
+      bridge as unknown as ReturnType<typeof getCurrentBridge>
+    );
+    setupRaceControlBridge(
+      createRuntime().runtime,
+      dashboardWith({ incidentCameraGroup: 'Far Chase' })
+    );
+    publishSession(
+      sessionWithGroups([{ GroupNum: 13, GroupName: 'Far Chase' }])
+    );
+
+    handlers.get('raceControl:focusDriver')?.({}, '7');
+
+    expect(bridge.changeCameraNumber).toHaveBeenCalledWith('7', 0, 0);
+  });
+
   it('does not carry a camera group across a bridge swap', () => {
     // Camera group numbers are session-specific. After the bridge is replaced -
     // toggling demo mode, or the SDK reconnecting - the old session must not be
@@ -369,8 +437,15 @@ describe('camera group across a bridge change', () => {
       sessionWithGroups([{ GroupNum: 13, GroupName: 'Far Chase' }])
     );
 
+    const replay = () =>
+      handlers.get('raceControl:replayIncident')?.(
+        {},
+        { sessionTime: 100, sessionNum: 0, carNumber: '7' },
+        10
+      );
+
     // The first bridge resolves the group normally.
-    handlers.get('raceControl:focusDriver')?.({}, '7');
+    replay();
     expect(first.bridge.changeCameraNumber).toHaveBeenCalledWith('7', 13, 0);
 
     // Swap the bridge and re-wire, without the new one publishing a session.
@@ -381,7 +456,7 @@ describe('camera group across a bridge change', () => {
     const rewire = vi.mocked(onBridgeChanged).mock.calls[0]?.[0] as () => void;
     rewire();
 
-    handlers.get('raceControl:focusDriver')?.({}, '7');
+    replay();
 
     // Group 0 means "leave the camera alone", which is the safe fallback.
     expect(second.bridge.changeCameraNumber).toHaveBeenCalledWith('7', 0, 0);

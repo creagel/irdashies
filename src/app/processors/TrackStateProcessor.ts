@@ -95,6 +95,7 @@ export class TrackStateProcessor implements TelemetryProcessor<TrackStateSnapsho
     sessionNum: null,
     lastLapTime: 0,
     lapCompleted: 0,
+    cameraGroupNum: 0,
     version: 0,
   };
 
@@ -178,6 +179,9 @@ export class TrackStateProcessor implements TelemetryProcessor<TrackStateSnapsho
       this.set('lastLapTime', numberValue(frame, 'LapLastLapTime')) || changed;
     changed =
       this.set('lapCompleted', numberValue(frame, 'LapCompleted')) || changed;
+    changed =
+      this.set('cameraGroupNum', numberValue(frame, 'CamGroupNumber')) ||
+      changed;
     if (changed) this.latest.version += 1;
   }
 
@@ -208,6 +212,7 @@ export class TrackStateProcessor implements TelemetryProcessor<TrackStateSnapsho
     this.latest.sessionNum = null;
     this.latest.lastLapTime = 0;
     this.latest.lapCompleted = 0;
+    this.latest.cameraGroupNum = 0;
     this.latest.version += 1;
   }
 
